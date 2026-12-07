@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sintotérmico</title>
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11141B" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sintotérmico">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <h1 id="tabTitle">Hoy</h1>
+    <div class="seg small" role="group" aria-label="Situación">
+      <button type="button" id="modePos" aria-pressed="true">Posponer</button>
+      <button type="button" id="modeBus" aria-pressed="false">Buscar</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOY -->
+  <section class="tab" data-tab="hoy">
+    <div class="banner" id="demoBanner" hidden>
+      <p><strong>Ciclo de ejemplo.</strong> Así se ve la gráfica con datos. No son tus datos y no se guarda nada.</p>
+      <button class="btn primary" type="button" id="startOwn">Empezar mi gráfica</button>
+    </div>
+
+    <article class="card" id="todayCard" aria-live="polite">
+      <div class="formhead"><h2>Hoy</h2><span class="sub mono" id="todaySub"></span></div>
+      <div class="status" id="statusBox" style="--st:var(--muted)">
+        <span class="eyebrow" id="stEyebrow">Cargando</span>
+        <span class="big" id="stBig">Cargando…</span>
+        <p id="stText"></p>
+      </div>
+      <ul class="checks" id="checks"></ul>
+    </article>
+
+    <form class="card" id="entry" autocomplete="off">
+      <div class="formhead">
+        <h2>Registro del día</h2>
+        <input type="date" id="fDate" aria-label="Fecha">
+      </div>
+
+      <div class="field">
+        <span class="lbl">Sangrado</span>
+        <div class="seg" role="group" aria-label="Sangrado" id="fBleed">
+          <button type="button" data-v="" aria-pressed="true">Nada</button>
+          <button type="button" data-v="manchado" aria-pressed="false">Manchado</button>
+          <button type="button" data-v="regla" aria-pressed="false">Regla</button>
+        </div>
+        <label class="check"><input type="checkbox" id="fStart"> Primer día de regla (empieza un ciclo nuevo)</label>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Temperatura basal</span>
+        <div class="row">
+          <input type="text" id="fTemp" inputmode="decimal" placeholder="36,45" aria-label="Temperatura en grados">
+          <span class="sub">°C a las</span>
+          <input type="time" id="fTime" aria-label="Hora de la toma">
+        </div>
+        <label class="check"><input type="checkbox" id="fExcl"> Alterada (fiebre, alcohol, mala noche…): no contarla</label>
+        <span class="sub" id="fTempNote"></span>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Sensación</span>
+        <div class="chips" id="fSens">
+          <button type="button" class="chip" data-v="S"><span class="ab">S</span>Seca</button>
+          <button type="button" class="chip" data-v="0"><span class="ab">Ø</span>Ni húmeda ni seca</button>
+          <button type="button" class="chip" data-v="h"><span class="ab">h</span>Algo húmeda</button>
+          <button type="button" class="chip" data-v="H"><span class="ab">H</span>Húmeda</button>
+          <button type="button" class="chip fer" data-v="M"><span class="ab">M</span>Mojada</button>
+          <button type="button" class="chip fer" data-v="L"><span class="ab">L</span>Lubricada</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Apariencia</span>
+        <div class="chips" id="fApp">
+          <button type="button" class="chip" data-v="Bl"><span class="ab">Bl</span>Blanco</button>
+          <button type="button" class="chip" data-v="O"><span class="ab">O</span>Opaco</button>
+          <button type="button" class="chip" data-v="G"><span class="ab">G</span>Grumoso</button>
+          <button type="button" class="chip" data-v="Cr"><span class="ab">Cr</span>Cremoso</button>
+          <button type="button" class="chip" data-v="P"><span class="ab">P</span>Pegajoso</button>
+          <button type="button" class="chip fer" data-v="Tr"><span class="ab">Tr</span>Traslúcido</button>
+          <button type="button" class="chip fer" data-v="T"><span class="ab">T</span>Transparente</button>
+          <button type="button" class="chip fer" data-v="E"><span class="ab">E</span>Elástico</button>
+          <button type="button" class="chip fer" data-v="F"><span class="ab">F</span>Filante</button>
+          <button type="button" class="chip fer" data-v="B"><span class="ab">B</span>Brillo</button>
+        </div>
+        <span class="sub">Anótalo por la noche, como resumen del día, con lo más fértil que hayas notado.</span>
+      </div>
+
+      <div class="field" id="cxField" hidden>
+        <span class="lbl">Cuello uterino</span>
+        <div class="seg wrap" role="group" aria-label="Cuello uterino" id="fCx">
+          <button type="button" data-v="" aria-pressed="true">Sin anotar</button>
+          <button type="button" data-v="inf" aria-pressed="false">Infértil</button>
+          <button type="button" data-v="cambio" aria-pressed="false">Cambiando</button>
+          <button type="button" data-v="fer" aria-pressed="false">Fértil</button>
+        </div>
+        <span class="sub">Infértil: bajo, cerrado, duro. Fértil: alto, abierto, blando.</span>
+      </div>
+
+      <div class="row spread">
+        <div class="field">
+          <span class="lbl">Test de LH</span>
+          <div class="seg" role="group" aria-label="Test de LH" id="fLh">
+            <button type="button" data-v="" aria-pressed="true">—</button>
+            <button type="button" data-v="neg" aria-pressed="false">Neg.</button>
+            <button type="button" data-v="pos" aria-pressed="false">Pos.</button>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="fRel"> Hubo relación</label>
+      </div>
+
+      <div class="field">
+        <label for="fNote">Notas</label>
+        <input type="text" id="fNote" placeholder="Medicación, estrés, viaje…">
+      </div>
+
+      <div class="classline" id="classLine"></div>
+      <div class="row">
+        <button class="btn primary" type="submit" id="saveBtn">Guardar día</button>
+        <button class="btn danger" type="button" id="delBtn" hidden>Borrar día</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- GRÁFICA -->
+  <section class="tab" data-tab="grafica" hidden>
+    <section class="card">
+      <div class="charthead">
+        <div class="nav">
+          <button class="btn icon" type="button" id="prevCy" aria-label="Ciclo anterior">‹</button>
+          <h2 id="cyTitle">Ciclo</h2>
+          <button class="btn icon" type="button" id="nextCy" aria-label="Ciclo siguiente">›</button>
+        </div>
+        <div class="legend">
+          <span style="--c:var(--menses)"><i></i>Regla</span>
+          <span style="--c:var(--pre)"><i></i>Relativamente infértil</span>
+          <span style="--c:var(--fertile)"><i></i>Fértil</span>
+          <span style="--c:var(--post)"><i></i>Infértil postovulatoria</span>
+        </div>
+      </div>
+      <div class="chart-scroll" id="chartScroll"><div class="chart-inner"><svg id="chartLabels" aria-hidden="true"></svg><svg id="chart" role="img" aria-label="Gráfica del ciclo"></svg></div></div>
+      <span class="sub">Toca una columna para abrir ese día.</span>
+    </section>
+
+    <section class="card">
+      <h2>Ciclos</h2>
+      <div class="tbl"><table>
+        <thead><tr><th>Ciclo</th><th>Inicio</th><th>Duración</th><th>1ª Tª alta</th><th>Pico</th><th>Infértil desde</th><th>Fase lútea</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table></div>
+    </section>
+  </section>
+
+  <!-- AJUSTES -->
+  <section class="tab" data-tab="ajustes" hidden>
+    <section class="card" id="installCard" hidden>
+      <h2>Instalar en el móvil</h2>
+      <p class="sub" style="margin:0" id="installTxt">En iPhone: abre esta página en Safari, toca Compartir y elige «Añadir a pantalla de inicio». En Android: menú ⋮ de Chrome y «Instalar aplicación».</p>
+    </section>
+    <section class="card">
+      <h2>Mi método</h2>
+      <div class="row">
+        <div class="field"><label for="sTime">Hora habitual de la toma</label><input type="time" id="sTime"></div>
+        <div class="field"><label for="sRoute">Vía</label>
+          <select id="sRoute"><option value="oral">Oral (5 min)</option><option value="vaginal">Vaginal (3 min)</option><option value="rectal">Rectal (3 min)</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="sCx"> Uso la autopalpación del cuello uterino</label>
+      <div class="field"><label for="sLens">Duración de mis ciclos anteriores</label>
+        <input type="text" id="sLens" inputmode="numeric" placeholder="28, 30, 33, 30, 29, 32">
+        <span class="sub">En días, del más antiguo al más reciente. Con 6 se aplica C‑21; con 12, C‑20.</span></div>
+      <div class="field"><label for="sHighs">Día de la 1.ª temperatura alta en gráficas anteriores</label>
+        <input type="text" id="sHighs" inputmode="numeric" placeholder="17, 17, 20, 16, 22, 20…">
+        <span class="sub">Con 12 gráficas se aplica T‑8.</span></div>
+      <label class="check"><input type="checkbox" id="sOvu"> El ciclo anterior a empezar aquí fue ovulatorio</label>
+    </section>
+
+    <section class="card" id="remCard">
+      <h2>Recordatorios</h2>
+      <label class="check"><input type="checkbox" id="rMorning"> Avisarme para tomar la temperatura a la hora habitual</label>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="rEvening"> Avisarme por la noche para anotar el moco a las</label>
+        <input type="time" id="rEveningTime" aria-label="Hora del aviso de la noche">
+      </div>
+      <span class="sub" id="rNote"></span>
+    </section>
+
+    <div><button class="btn primary wide" type="button" id="saveSettings">Guardar ajustes</button></div>
+
+    <section class="card">
+      <h2>Tus datos</h2>
+      <p class="sub" style="margin:0">Todo se guarda solo en este teléfono. No se envía a ningún servidor ni a iCloud. Haz una copia de vez en cuando.</p>
+      <div class="row">
+        <button class="btn" type="button" id="exportBtn">Exportar copia</button>
+        <label class="btn" for="importFile">Importar copia</label>
+        <input type="file" id="importFile" accept="application/json,.json,text/plain" hidden>
+      </div>
+      <div><button class="btn danger" type="button" id="wipeBtn">Borrar todos mis datos</button></div>
+      <div class="confirmbox" id="wipeConfirm" hidden>
+        <span>Se borrarán todos los días y ajustes de este teléfono. No se puede deshacer.</span>
+        <div class="row"><button class="btn danger" type="button" id="wipeYes">Sí, borrar todo</button><button class="btn" type="button" id="wipeNo">Cancelar</button></div>
+      </div>
+    </section>
+
+    <details class="card">
+      <summary>Reglas que aplica la app</summary>
+      <div class="guide">
+        <section><h3>Comienzo de la ventana fértil</h3>
+          <p>Doble chequeo; se hace caso al parámetro más precoz:</p>
+          <ul><li>Cálculo: T‑8 con 12 gráficas de temperatura; si no, C‑20 con 12 ciclos o C‑21 con 6.</li>
+          <li>Moco: cualquier aparición de moco o sensación (h, H, M, L) abre la ventana.</li>
+          <li>Cuello: el primer cambio hacia características fértiles.</li>
+          <li>Un manchado fuera de la regla también la abre por prudencia.</li></ul></section>
+        <section><h3>Días de regla</h3>
+          <ul><li>Usuaria nueva (menos de 6 ciclos y sin autopalpación): no se cuentan como infértiles.</li>
+          <li>Con doble chequeo, solo si no hay moco, el ciclo anterior fue ovulatorio y el más corto de los últimos 12 duró al menos 25 días.</li></ul></section>
+        <section><h3>Día pico</h3>
+          <p>Último día de moco o sensación M+ tras la evolución. Se reconoce al día siguiente. La infertilidad por moco empieza la noche del 3.er día post‑pico.</p></section>
+        <section><h3>Temperatura: 3 sobre 6</h3>
+          <ul><li>1.ª temperatura alta: la que supera las 6 anteriores; la línea base va sobre la más alta de esas 6.</li>
+          <li>Se confirma con la 3.ª alta si está 0,2 °C o más sobre la línea.</li>
+          <li>Excepción 1: si la 3.ª no llega a 0,2 °C, basta con que la 4.ª esté por encima de la línea.</li>
+          <li>Excepción 2: si una de las tres baja a la línea, la 4.ª tiene que estar 0,2 °C por encima.</li>
+          <li>Corrección por hora: una décima por hora de diferencia, como máximo dos.</li></ul></section>
+        <section><h3>Infertilidad postovulatoria</h3>
+          <p>Cuando coinciden al menos dos indicadores (temperatura, moco y, si lo usas, la 3.ª noche de cuello infértil), se hace caso al más tardío.</p></section>
+      </div>
+    </details>
+
+    <section class="card">
+      <h2>Aviso importante</h2>
+      <p class="sub" style="margin:0" id="aboutTxt">Esta app es un cuaderno de registro que aplica de forma automática las reglas del método sintotérmico tal como se enseñan en los cursos. No es un producto sanitario ni un método anticonceptivo certificado, y puede equivocarse si los datos están incompletos o mal anotados. Aprende el método con una monitora acreditada, revisa tus gráficas con ella y consulta con tu médico antes de tomar decisiones sobre tu salud, sobre todo en posparto, lactancia, tras dejar anticonceptivos hormonales, premenopausia o ciclos irregulares.</p>
+    </section>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="Secciones">
+  <button type="button" data-go="hoy" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>
+    <span>Hoy</span></button>
+  <button type="button" data-go="grafica">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l4-3 3 2 3-6 3 1 5-6"/><path d="M3 21h18"/></svg>
+    <span>Gráfica</span></button>
+  <button type="button" data-go="ajustes">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    <span>Ajustes</span></button>
+</nav>
+
+<div class="modal" id="welcome" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wTitle">
+    <h2 id="wTitle">Antes de empezar</h2>
+    <p>Esta app es un cuaderno para registrar tus observaciones del método sintotérmico y aplica sus reglas de forma automática.</p>
+    <p>No es un producto sanitario ni sustituye la formación con una monitora. Aprende el método con ella, revisa tus gráficas en sus sesiones y consulta con tu médico antes de tomar decisiones sobre tu salud.</p>
+    <p>Tus datos se guardan solo en este teléfono.</p>
+    <button class="btn primary wide" type="button" id="wOk">Entendido</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
