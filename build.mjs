@@ -7,6 +7,7 @@ rmSync('www', { recursive: true, force: true });
 mkdirSync('www', { recursive: true });
 copyFileSync('src/index.html', 'www/index.html');
 copyFileSync('src/manifest.webmanifest', 'www/manifest.webmanifest');
+writeFileSync('www/.nojekyll', '');
 cpSync('src/icons', 'www/icons', { recursive: true });
 
 await esbuild.build({
