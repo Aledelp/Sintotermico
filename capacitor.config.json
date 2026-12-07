@@ -1,0 +1,15 @@
+{
+  "appId": "es.sintotermico.grafica",
+  "appName": "Sintotérmico",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F3F5F9",
+    "scheme": "Sintotermico"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#2C47A3"
+    }
+  }
+}
